@@ -1,73 +1,64 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
-#include <locale.h>
-#include <stdlib.h>
-
-// функции для фигуры
-void opredelenie()
+#ifdef _WIN32
+#include <windows.h>
+#endif
+static int valid_size(int size)
 {
-    printf("Прямоугольник - это четырехугольник, у которого все углы прямые.\n");
+    return size >= 1 && size <= 10;
 }
 
-void ploshad()
+static void draw_triangle(int size, char symbol)
 {
-    float a, b;
-    printf("введите длину: ");
-    scanf("%f", &a);
-    printf("введите ширину: ");
-    scanf("%f", &b);
-    printf("площадь равна: %.2f\n", a * b);
-}
-
-void risovanie()
-{
-    int a, b;
-    char simvol;
-    printf("введите ширину: ");
-    scanf("%d", &a);
-    printf("введите высоту: ");
-    scanf("%d", &b);
-    printf("введите символ для рисования: ");
-    scanf(" %c", &simvol);
-
-    for (int i = 0; i < b; i++)
-    {
-        for (int j = 0; j < a; j++)
-        {
-            printf("%c", simvol);
+    for (int row = 0; row <= 9 * size; row++) {
+        for (int col = 0; col <= 12 * size; col++) {
+            int inside = 4 * col + 3 * row >= 24 * size &&
+                         3 * col - 2 * row <= 18 * size &&
+                         12 * row - col <= 96 * size;
+            putchar(inside ? symbol : ' ');
         }
-        printf("\n");
+        putchar('\n');
     }
 }
 
-int main()
+static double area(int size)
 {
-    setlocale(LC_ALL, "rus");
-    int vibor;
+    return 12.75 * size * size;
+}
 
-    printf("1 - рассчитать площадь\n");
-    printf("2 - вывести определение фигуры\n");
-    printf("3 - нарисовать фигуру\n");
-    printf("выберите пункт меню: ");
-    scanf("%d", &vibor);
+static void print_parameters(int size, char symbol)
+{
+    printf("РњР°СЃС€С‚Р°Р±: %d, СЃРёРјРІРѕР»: %c\n", size, symbol);
+}
 
-    if (vibor == 1)
-    {
-        ploshad();
-    }
-    else if (vibor == 2)
-    {
-        opredelenie();
-    }
-    else if (vibor == 3)
-    {
-        risovanie();
-    }
-    else
-    {
-        printf("неверный пункт меню\n");
-    }
-
-    system("pause");
+int main(void)
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+    int choice, size = 5, input;
+    char symbol = '*', new_symbol;
+    do {
+        puts("1 вЂ” Р·Р°РґР°С‚СЊ РјР°СЃС€С‚Р°Р± Рё СЃРёРјРІРѕР»; 2 вЂ” РЅР°СЂРёСЃРѕРІР°С‚СЊ; 3 вЂ” РїР°СЂР°РјРµС‚СЂС‹;");
+        puts("4 вЂ” РїСЂРѕРІРµСЂРёС‚СЊ; 5 вЂ” РїР»РѕС‰Р°РґСЊ; 6 вЂ” РѕРїСЂРµРґРµР»РµРЅРёРµ; 0 вЂ” РІС‹С…РѕРґ");
+        if (scanf("%d", &choice) != 1) return 1;
+        switch (choice) {
+            case 0: break;
+            case 1:
+                if (scanf("%d %c", &input, &new_symbol) != 2) return 1;
+                if (valid_size(input)) {
+                    size = input;
+                    symbol = new_symbol;
+                }
+                else puts("РњР°СЃС€С‚Р°Р± РѕС‚ 1 РґРѕ 10.");
+                break;
+            case 2: draw_triangle(size, symbol); break;
+            case 3: print_parameters(size, symbol); break;
+            case 4: puts(valid_size(size) ? "РџР°СЂР°РјРµС‚СЂС‹ РґРѕРїСѓСЃС‚РёРјС‹" : "РћС€РёР±РєР°"); break;
+            case 5: printf("РџР»РѕС‰Р°РґСЊ = %.2f\n", area(size)); break;
+            case 6: puts("РўСЂРµСѓРіРѕР»СЊРЅРёРє вЂ” С„РёРіСѓСЂР° СЃ С‚СЂРµРјСЏ СЃС‚РѕСЂРѕРЅР°РјРё."); break;
+            default: puts("РќРµС‚ С‚Р°РєРѕРіРѕ РїСѓРЅРєС‚Р°.");
+        }
+    } while (choice != 0);
     return 0;
 }
