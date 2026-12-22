@@ -2,10 +2,13 @@
 #include <stdio.h>
 #include <locale.h>
 
+#define MAX_SIZE 10
+#define BASE_AREA 38.0
+
 // Проверка масштаба
 int proverka(int size)
 {
-    if (size >= 1 && size <= 10)
+    if (size >= 1 && size <= MAX_SIZE)
         return 1;
     else
         return 0;
@@ -14,7 +17,7 @@ int proverka(int size)
 // Вычисление площади
 double ploshad(int size)
 {
-    return 12.75 * size * size;
+    return BASE_AREA * size * size;
 }
 
 // Вывод параметров
@@ -29,15 +32,15 @@ void risovanie(int size, char simvol)
 {
     int i, j;
 
-    // На единицу длины приходится две клетки при масштабе 1.
-    for (i = 0; i <= 9 * size; i++)
+    // Вершины (столбец, строка) при масштабе 1: A(0, 7), B(6, 0), C(10, 8).
+    for (i = 0; i <= 8 * size; i++)
     {
-        for (j = 0; j <= 12 * size; j++)
+        for (j = 0; j <= 10 * size; j++)
         {
-            // Проверка принадлежности точки треугольнику
-            if (4 * j + 3 * i >= 24 * size &&
-                3 * j - 2 * i <= 18 * size &&
-                12 * i - j <= 96 * size)
+            // Проверяем стороны AB, BC и AC, включая границу.
+            if (7 * j + 6 * i >= 42 * size &&
+                2 * j - i <= 12 * size &&
+                10 * i - j <= 70 * size)
             {
                 printf("%c", simvol);
             }
@@ -53,9 +56,12 @@ void risovanie(int size, char simvol)
 int main(void)
 {
     int vibor, size = 5, input;
-    char simvol = '*', noviy;
+    char simvol = '*', noviy, extra;
+    char line[80];
 
     setlocale(LC_CTYPE, "Russian");
+
+    printf("Это всё о треугольнике\n");
 
     do
     {
@@ -68,16 +74,26 @@ int main(void)
         printf("0 - Выход\n");
         printf("Выберите пункт меню: ");
 
-        if (scanf("%d", &vibor) != 1)
-            return 1;
+        if (fgets(line, sizeof(line), stdin) == NULL)
+            break;
+
+        // После номера команды не должно быть лишних символов.
+        if (sscanf(line, "%4d %c", &vibor, &extra) != 1)
+            vibor = -1;
 
         switch (vibor)
         {
         case 1:
             printf("Введите масштаб и символ: ");
 
-            if (scanf("%d %c", &input, &noviy) != 2)
-                return 1;
+            if (fgets(line, sizeof(line), stdin) == NULL)
+                return 0;
+
+            if (sscanf(line, "%4d %c %c", &input, &noviy, &extra) != 2)
+            {
+                printf("Введите целый масштаб и один символ, например 2 #.\n");
+                break;
+            }
 
             if (proverka(input))
             {
@@ -85,7 +101,7 @@ int main(void)
                 simvol = noviy;
             }
             else
-                printf("Масштаб от 1 до 10\n");
+                printf("Масштаб от 1 до %d\n", MAX_SIZE);
             break;
 
         case 2:
@@ -110,7 +126,7 @@ int main(void)
             break;
 
         case 6:
-            printf("Треугольник - фигура с тремя сторонами.\n");
+            printf("Треугольник - многоугольник с тремя сторонами.\n");
             break;
 
         case 0:
